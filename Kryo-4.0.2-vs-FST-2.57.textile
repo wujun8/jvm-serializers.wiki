@@ -1,0 +1,138 @@
+<h3>Test Platform</h3>
+OS:Linux
+JVM:Oracle Corporation 1.7.0_80
+CPU:null os-arch:null
+Cores (incl HT):8
+
+<h3>Disclaimer</h3>
+
+This test focusses on en/decoding of a cyclefree data structure, but the featureset of the libraries compared differs a lot:
+<ul><li>some serializers support cycle detection/object sharing others just write non-cyclic tree structures</li>
+<li>some include full metadata in serialized output, some don't</li>
+<li>some are cross platform, some are language specific</li>
+<li>some are text based, some are binary,</li>
+<li>some support versioning forward/backward, both, some don't</li></ul>
+
+(See "ToolBehavior":wiki/ToolBehavior)
+Other test data will yield different results (e.g. adding a non ascii char to every string :-) ). However the results give a raw estimation of library performance.
+
+
+<h3>Serializers (no shared refs)</h3>
+Benchmarks serializers
+<ul><li>Only cycle free tree structures. An object referenced twice will be serialized twice.</li>
+<li>no manual optimizations.</li>
+<li>schema is known in advance (pre registration or even class generation). (Not all might make use of that)</li>
+</ul>
+<b>Ser Time+Deser Time (ns)</b><br><img src='https://chart.googleapis.com/chart?cht=bhs&chs=600x74&chd=t:638,820,976|835,1107,1193&chco=5d99f9,4d89f9&chdlp=t&chbh=15&chds=0,2169&chxr=1,0,2169&chxt=y,x&chxl=0:|fst-flat-pre|kryo-auto-flat|kryo-registered-flat'/>
+<br clear='all' /><b>Size, Compressed size [light] in bytes</b><br><img src='https://chart.googleapis.com/chart?cht=bhs&chs=600x74&chd=t:138,169,183|80,89,91&chco=5d99f9,4d89f9&chdlp=t&chbh=15&chds=0,274&chxr=1,0,274&chxt=y,x&chxl=0:|kryo-auto-flat|fst-flat-pre|kryo-registered-flat'/>
+<br clear='all' />
+<pre>                                   create     ser   deser   total   size  +dfl
+kryo-registered-flat                   88     638     835    1473    218   138
+kryo-auto-flat                         77     820    1107    1927    274   183
+fst-flat-pre                           80     976    1193    2169    258   169
+</pre>
+
+
+
+<h3>Full Object Graph Serializers</h3>
+Contains serializer(-configurations)
+<ul><li>supporting full object graph write/read. Object graph may contain cycles. If an Object is referenced twice, it will be so after deserialization.</li>
+<li>nothing is known in advance, no class generation, no preregistering of classes. Everything is captured at runtime using e.g. reflection.</li>
+<li>note this usually cannot be used cross language, however JSON/XML formats may enable cross language deserialization.</li>
+</ul>
+<b>Ser Time+Deser Time (ns)</b><br><img src='https://chart.googleapis.com/chart?cht=bhs&chs=600x74&chd=t:1651,1723,1931|1403,1503,1591&chco=5d99f9,4d89f9&chdlp=t&chbh=15&chds=0,3522&chxr=1,0,3522&chxt=y,x&chxl=0:|kryo-auto|fst|kryo-registered'/>
+<br clear='all' /><b>Size, Compressed size [light] in bytes</b><br><img src='https://chart.googleapis.com/chart?cht=bhs&chs=600x74&chd=t:149,195,213|87,97,112&chco=5d99f9,4d89f9&chdlp=t&chbh=15&chds=0,325&chxr=1,0,325&chxt=y,x&chxl=0:|fst|kryo-auto|kryo-registered'/>
+<br clear='all' />
+<pre>                                   create     ser   deser   total   size  +dfl
+kryo-registered                        75    1651    1403    3054    236   149
+fst                                    79    1723    1503    3226    325   213
+kryo-auto                              78    1931    1591    3522    292   195
+</pre>
+
+
+
+<h3>Cross Lang Binary Serializers</h3>
+Contains serializer(-configurations)
+<ul><li>Only cycle free tree structures. An object referenced twice will be serialized twice.</li>
+<li>schema is known in advance (pre registration, intermediate message description languages, class generation).</li>
+</ul>
+<b>Ser Time+Deser Time (ns)</b><br><img src='https://chart.googleapis.com/chart?cht=bhs&chs=600x14&chd=t:&chco=5d99f9,4d89f9&chdlp=t&chbh=15&chds=0,-2147483648&chxr=1,0,-2147483648&chxt=y,x&chxl=0:|'/>
+<br clear='all' /><b>Size, Compressed size [light] in bytes</b><br><img src='https://chart.googleapis.com/chart?cht=bhs&chs=600x14&chd=t:&chco=5d99f9,4d89f9&chdlp=t&chbh=15&chds=0,-2147483648&chxr=1,0,-2147483648&chxt=y,x&chxl=0:|'/>
+<br clear='all' />
+<pre>                                   create     ser   deser   total   size  +dfl
+</pre>
+
+
+
+<h3>XML/JSon Serializers</h3>
+<ul><li>text format based. Usually can be read by anybody. Frequently inline schema inside data.</li>
+<li>Mixed regarding required preparation, object graph awareness (references).</li>
+</ul>
+<b>Ser Time+Deser Time (ns)</b><br><img src='https://chart.googleapis.com/chart?cht=bhs&chs=600x14&chd=t:&chco=5d99f9,4d89f9&chdlp=t&chbh=15&chds=0,-2147483648&chxr=1,0,-2147483648&chxt=y,x&chxl=0:|'/>
+<br clear='all' /><b>Size, Compressed size [light] in bytes</b><br><img src='https://chart.googleapis.com/chart?cht=bhs&chs=600x14&chd=t:&chco=5d99f9,4d89f9&chdlp=t&chbh=15&chds=0,-2147483648&chxr=1,0,-2147483648&chxt=y,x&chxl=0:|'/>
+<br clear='all' />
+<pre>                                   create     ser   deser   total   size  +dfl
+</pre>
+
+
+
+<h3>Manually optimized Serializers</h3>
+all flavours of manually optimized serializers. Handcoded and hardwired to exactly the benchmark's message structures.
+<ul><li>illustrates what's possible, at what level generic approaches can be optimized in case
+</li></ul>
+<b>Ser Time+Deser Time (ns)</b><br><img src='https://chart.googleapis.com/chart?cht=bhs&chs=600x54&chd=t:496,893|793,1114&chco=5d99f9,4d89f9&chdlp=t&chbh=15&chds=0,2007&chxr=1,0,2007&chxt=y,x&chxl=0:|kryo-opt|kryo-manual'/>
+<br clear='all' /><b>Size, Compressed size [light] in bytes</b><br><img src='https://chart.googleapis.com/chart?cht=bhs&chs=600x54&chd=t:133,135|78,80&chco=5d99f9,4d89f9&chdlp=t&chbh=15&chds=0,215&chxr=1,0,215&chxt=y,x&chxl=0:|kryo-opt|kryo-manual'/>
+<br clear='all' />
+<pre>                                   create     ser   deser   total   size  +dfl
+kryo-manual                           121     496     793    1289    211   133
+kryo-opt                               79     893    1114    2007    215   135
+</pre>
+
+
+
+<h3>Cost of features</h3>
+shows performance vs convenience of manually-selected libs.
+<ul><li>cycle free, schema known at compile time, manual optimization: kryo-manual, msgpack/manual</li>
+<li>cycle free, schema known at compile time: protostuff, fst-flat-pre, kryo-flat-pre. (note: protostuff uses class generation while the other two just require a list of classes to be written)</li>
+<li>cycle free, schema UNKNOWN at compile time: fst-flat, kryo-flat, protostuff-runtime, msgpack/databind</li>
+<li>full object graph awareness, schema UNKNOWN at compile time: fst, kryo.</li>
+</ul>
+<b>Ser Time+Deser Time (ns)</b><br><img src='https://chart.googleapis.com/chart?cht=bhs&chs=600x94&chd=t:496,976,900,1723|793,1193,1326,1503&chco=5d99f9,4d89f9&chdlp=t&chbh=15&chds=0,3226&chxr=1,0,3226&chxt=y,x&chxl=0:|fst|fst-flat|fst-flat-pre|kryo-manual'/>
+<br clear='all' /><b>Size, Compressed size [light] in bytes</b><br><img src='https://chart.googleapis.com/chart?cht=bhs&chs=600x94&chd=t:133,169,213,213|78,89,112,112&chco=5d99f9,4d89f9&chdlp=t&chbh=15&chds=0,325&chxr=1,0,325&chxt=y,x&chxl=0:|fst|fst-flat|fst-flat-pre|kryo-manual'/>
+<br clear='all' />
+<pre>                                   create     ser   deser   total   size  +dfl
+kryo-manual                           121     496     793    1289    211   133
+fst-flat-pre                           80     976    1193    2169    258   169
+fst-flat                               79     900    1326    2226    325   213
+fst                                    79    1723    1503    3226    325   213
+</pre>
+
+<h3>Full data</h3>
+
+
+<pre>                                   create     ser   deser   total   size  +dfl
+kryo-manual                           121     496     793    1289    211   133
+kryo-registered-flat                   88     638     835    1473    218   138
+kryo-auto-flat                         77     820    1107    1927    274   183
+kryo-opt                               79     893    1114    2007    215   135
+fst-flat-pre                           80     976    1193    2169    258   169
+fst-flat                               79     900    1326    2226    325   213
+kryo-registered                        75    1651    1403    3054    236   149
+fst                                    79    1723    1503    3226    325   213
+kryo-auto                              78    1931    1591    3522    292   195
+</pre>
+
+
+
+<pre>                                   Effort          Format         Structure  Misc
+kryo-manual                        MANUAL_OPT      BINARY         FLAT_TREE  [] complete manual optimization                             
+kryo-registered-flat               CLASSES_KNOWN   BINARY         FLAT_TREE  [] class registration, no references (typical usage)        
+kryo-auto-flat                     ZERO_KNOWLEDGE  BINARY         FLAT_TREE  [] no class registration, no references                     
+kryo-opt                           MANUAL_OPT      BINARY         FLAT_TREE  [] manual optimization                                      
+fst-flat-pre                       CLASSES_KNOWN   BINARY         FLAT_TREE  [] fst in unshared mode with preregistered classes          
+fst-flat                           ZERO_KNOWLEDGE  BINARY         FLAT_TREE  [] fst default, but unshared mode                           
+kryo-registered                    CLASSES_KNOWN   BINARY         FULL_GRAPH [] class registration, references (typical usage)           
+fst                                ZERO_KNOWLEDGE  BINARY         FULL_GRAPH [] default: JDK serialization drop-in-replacement mode      
+kryo-auto                          ZERO_KNOWLEDGE  BINARY         FULL_GRAPH [] no class registration, references                        
+</pre>
+
